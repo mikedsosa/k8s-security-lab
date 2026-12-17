@@ -1,0 +1,37 @@
+[
+  {
+    "detection_id": "AUD-007",
+    "audit_id": "00000000-0000-4000-8000-000000000017",
+    "scenario": "permission probing with a stolen token"
+  },
+  {
+    "detection_id": "AUD-005",
+    "audit_id": "00000000-0000-4000-8000-000000000019",
+    "scenario": "cluster-wide secrets enumeration"
+  },
+  {
+    "detection_id": "AUD-001",
+    "audit_id": "00000000-0000-4000-8000-000000000020",
+    "scenario": "kubelet API via nodes/proxy"
+  },
+  {
+    "detection_id": "AUD-002",
+    "audit_id": "00000000-0000-4000-8000-000000000021",
+    "scenario": "privileged hostPath pod created"
+  },
+  {
+    "detection_id": "AUD-003",
+    "audit_id": "00000000-0000-4000-8000-000000000022",
+    "scenario": "interactive exec into a pod"
+  },
+  {
+    "detection_id": "AUD-004",
+    "audit_id": "00000000-0000-4000-8000-000000000023",
+    "scenario": "cluster-admin binding for persistence"
+  },
+  {
+    "detection_id": "AUD-006",
+    "audit_id": "00000000-0000-4000-8000-000000000024",
+    "scenario": "anonymous request allowed"
+  }
+]

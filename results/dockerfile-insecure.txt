@@ -1,0 +1,6 @@
+KSL-050 [high] Dockerfile -/Dockerfile: line 0: final USER is None
+KSL-053 [high] Dockerfile -/Dockerfile: line 3: ARG API_TOKEN has a value; pass secrets at runtime or with BuildKit secret mounts
+KSL-051 [medium] Dockerfile -/Dockerfile: line 2: FROM python:latest
+KSL-052 [medium] Dockerfile -/Dockerfile: line 4: use curl/wget with checksum verification, or COPY a verified artifact
+
+4 finding(s), 4 distinct rule(s) (high=2, medium=2)

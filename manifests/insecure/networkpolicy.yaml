@@ -1,0 +1,14 @@
+# INTENTIONALLY INSECURE - lab "before" state.
+# An "allow everything" policy: KSL-042 (twice). The namespace still has no default deny: KSL-041.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-all
+  namespace: lab-insecure
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - {}
+  egress:
+    - {}

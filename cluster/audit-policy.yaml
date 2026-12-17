@@ -1,0 +1,26 @@
+# API server audit policy for the lab detections (OPTIONAL local-cluster step).
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages: ["RequestReceived"]
+rules:
+  # Never log Secret or ConfigMap bodies.
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["secrets", "configmaps"]
+  # Request bodies are needed for AUD-002 (risky pods) and AUD-004 (cluster-admin bindings).
+  - level: Request
+    verbs: ["create", "update", "patch"]
+    resources:
+      - group: ""
+        resources: ["pods"]
+      - group: "rbac.authorization.k8s.io"
+        resources: ["clusterrolebindings", "rolebindings"]
+  # exec, attach and nodes/proxy at Metadata level.
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["pods/exec", "pods/attach", "nodes/proxy"]
+  - level: None
+    nonResourceURLs: ["/healthz*", "/livez*", "/readyz*", "/version"]
+  - level: Metadata

@@ -1,0 +1,93 @@
+# INTENTIONALLY INSECURE - lab "before" state. Do not apply to a shared cluster.
+# Each block is annotated with the rule IDs the validator should raise.
+---
+# Node-level "debug agent": KSL-001, 002, 003, 004, 005, 010, 011, 012, 013, 014, 020, 021, 022, 023, 024
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-debug-agent
+  namespace: lab-insecure
+spec:
+  selector:
+    matchLabels: {app: node-debug-agent}
+  template:
+    metadata:
+      labels: {app: node-debug-agent}
+    spec:
+      hostNetwork: true
+      hostPID: true
+      hostIPC: true
+      securityContext:
+        runAsUser: 0
+      containers:
+        - name: agent
+          image: busybox:latest
+          command: ["sleep", "infinity"]
+          securityContext:
+            privileged: true
+            capabilities:
+              add: ["SYS_ADMIN", "NET_ADMIN"]
+          ports:
+            - containerPort: 9100
+              hostPort: 9100
+          volumeMounts:
+            - {name: host-root, mountPath: /host}
+      volumes:
+        - name: host-root
+          hostPath:
+            path: /
+---
+# Web app in the default namespace with a literal credential in env:
+# KSL-010, 011, 013, 014, 020, 021, 022, 023, 024, 025, 026
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      containers:
+        - name: web
+          image: nginx
+          env:
+            - name: DB_PASSWORD
+              value: REPLACE_ME_NOT_A_REAL_VALUE
+---
+# Batch job mounting an NFS share: KSL-005, 010, 011, 013, 014, 015, 020, 021, 022, 023
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: report-export
+  namespace: lab-insecure
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: report-export
+          restartPolicy: OnFailure
+          containers:
+            - name: export
+              image: registry.example.internal/lab/report-export:1.0
+              securityContext:
+                allowPrivilegeEscalation: true
+                capabilities:
+                  add: ["CHOWN"]
+          volumes:
+            - name: share
+              nfs:
+                server: nfs.example.internal
+                path: /exports/reports
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: report-export
+  namespace: lab-insecure
+# automountServiceAccountToken left unset (defaults to true)

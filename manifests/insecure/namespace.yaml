@@ -1,0 +1,6 @@
+# INTENTIONALLY INSECURE - lab "before" state. Do not apply to a shared cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lab-insecure
+  # No pod-security.kubernetes.io labels, so no Pod Security Admission enforcement.

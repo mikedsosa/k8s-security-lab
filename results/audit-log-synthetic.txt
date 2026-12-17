@@ -1,0 +1,9 @@
+AUD-005 [high] 2026-01-05T14:06:40.040000Z system:serviceaccount:lab-insecure:report-export: list secrets cluster-wide -> 200 (auditID 00000000-0000-4000-8000-000000000019)
+AUD-001 [high] 2026-01-05T14:07:00.040000Z system:serviceaccount:lab-insecure:report-export: get /api/v1/nodes/lab-worker-1/proxy/pods -> 200 (auditID 00000000-0000-4000-8000-000000000020)
+AUD-002 [high] 2026-01-05T14:07:30.040000Z system:serviceaccount:lab-insecure:report-export: pod lab-insecure/debug-node hostPID, hostPath:root, privileged:debug -> 201 (auditID 00000000-0000-4000-8000-000000000021)
+AUD-003 [medium] 2026-01-05T14:08:00.040000Z system:serviceaccount:lab-insecure:report-export: exec into lab-insecure/web-0 -> 101 (auditID 00000000-0000-4000-8000-000000000022)
+AUD-004 [critical] 2026-01-05T14:08:30.040000Z system:serviceaccount:lab-insecure:report-export: create clusterrolebindings/lab-backup-operator roleRef=cluster-admin -> 201 (auditID 00000000-0000-4000-8000-000000000023)
+AUD-006 [critical] 2026-01-05T14:09:00.040000Z system:anonymous: get /api/v1/nodes -> 200 (auditID 00000000-0000-4000-8000-000000000024)
+AUD-007 [medium] 2026-01-05T14:05:16.040000Z system:serviceaccount:lab-insecure:web: 5 forbidden requests within 60s (auditID 00000000-0000-4000-8000-000000000017)
+
+7 alert(s)

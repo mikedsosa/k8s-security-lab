@@ -1,0 +1,136 @@
+# Hardened "after" state.
+# Image references are PLACEHOLDERS (registry.example.internal, all-zero digests).
+# Replace them with your own images pinned by their real sha256 digest.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: lab-hardened
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web, tier: frontend}
+    spec:
+      serviceAccountName: web
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: registry.example.internal/lab/web@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          env:
+            - name: DB_PASSWORD_FILE
+              value: /var/run/secrets/app/db-password
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: db-credentials, mountPath: /var/run/secrets/app, readOnly: true}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: db-credentials
+          secret:
+            secretName: web-db-credentials
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: lab-hardened
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: api}
+  template:
+    metadata:
+      labels: {app: api, tier: backend}
+    spec:
+      serviceAccountName: api
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10002
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: registry.example.internal/lab/api@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          ports:
+            - containerPort: 8443
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          volumeMounts:
+            - {name: api-token, mountPath: /var/run/secrets/tokens, readOnly: true}
+      # The API needs to call the Kubernetes API (it reads one ConfigMap), so instead of the
+      # auto-mounted token it gets a short-lived, audience-bound projected token.
+      volumes:
+        - name: api-token
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  audience: https://kubernetes.default.svc
+                  expirationSeconds: 3600
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: report-export
+  namespace: lab-hardened
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels: {app: report-export}
+        spec:
+          serviceAccountName: report-export
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10003
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: export
+              image: registry.example.internal/lab/report-export@sha256:0000000000000000000000000000000000000000000000000000000000000000
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {cpu: 250m, memory: 128Mi}
+              volumeMounts:
+                - {name: reports, mountPath: /data}
+          volumes:
+            - name: reports
+              persistentVolumeClaim:
+                claimName: reports

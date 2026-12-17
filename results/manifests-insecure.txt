@@ -1,0 +1,55 @@
+KSL-001 [critical] DaemonSet lab-insecure/node-debug-agent: container 'agent' privileged: true
+KSL-031 [critical] ClusterRoleBinding -/report-export-admin: roleRef is ClusterRole/cluster-admin
+KSL-036 [critical] ClusterRoleBinding -/anonymous-node-metrics: subject User/system:anonymous
+KSL-002 [high] DaemonSet lab-insecure/node-debug-agent: hostNetwork: true
+KSL-002 [high] DaemonSet lab-insecure/node-debug-agent: hostPID: true
+KSL-002 [high] DaemonSet lab-insecure/node-debug-agent: hostIPC: true
+KSL-003 [high] DaemonSet lab-insecure/node-debug-agent: volume 'host-root' hostPath /
+KSL-005 [high] CronJob lab-insecure/report-export: container 'export' adds CHOWN
+KSL-005 [high] DaemonSet lab-insecure/node-debug-agent: container 'agent' adds SYS_ADMIN, NET_ADMIN (also outside baseline: SYS_ADMIN, NET_ADMIN)
+KSL-010 [high] CronJob lab-insecure/report-export: container 'export' allowPrivilegeEscalation is True
+KSL-010 [high] DaemonSet lab-insecure/node-debug-agent: container 'agent' allowPrivilegeEscalation is None
+KSL-010 [high] Deployment default/web: container 'web' allowPrivilegeEscalation is None
+KSL-011 [high] CronJob lab-insecure/report-export: container 'export' runAsNonRoot is None
+KSL-011 [high] DaemonSet lab-insecure/node-debug-agent: container 'agent' runAsNonRoot is None
+KSL-011 [high] Deployment default/web: container 'web' runAsNonRoot is None
+KSL-012 [high] DaemonSet lab-insecure/node-debug-agent: pod securityContext.runAsUser: 0
+KSL-025 [high] Deployment default/web: container 'web' env DB_PASSWORD has a literal value; use a Secret volume or secretKeyRef
+KSL-030 [high] ClusterRole -/ops-everything: rules[0] uses '*' (verbs=['*'], resources=['*'], apiGroups=['*'])
+KSL-032 [high] ClusterRole -/node-metrics-reader: rules[1] can ['get', 'list', 'watch'] secrets without resourceNames
+KSL-032 [high] ClusterRole -/ops-everything: rules[0] can ['*'] secrets without resourceNames
+KSL-033 [high] ClusterRole -/node-metrics-reader: rules[0] grants ['get', 'list'] on nodes/proxy
+KSL-033 [high] ClusterRole -/ops-everything: rules[0] grants ['*'] on nodes/proxy
+KSL-034 [high] ClusterRole -/ops-everything: rules[0] grants ['*']
+KSL-034 [high] Role lab-insecure/support-debug: rules[1] grants ['impersonate']
+KSL-004 [medium] DaemonSet lab-insecure/node-debug-agent: container 'agent' hostPort 9100
+KSL-013 [medium] CronJob lab-insecure/report-export: container 'export' seccompProfile.type is None
+KSL-013 [medium] DaemonSet lab-insecure/node-debug-agent: container 'agent' seccompProfile.type is None
+KSL-013 [medium] Deployment default/web: container 'web' seccompProfile.type is None
+KSL-014 [medium] CronJob lab-insecure/report-export: container 'export' does not drop ALL capabilities
+KSL-014 [medium] DaemonSet lab-insecure/node-debug-agent: container 'agent' does not drop ALL capabilities
+KSL-014 [medium] Deployment default/web: container 'web' does not drop ALL capabilities
+KSL-015 [medium] CronJob lab-insecure/report-export: volume 'share' uses type nfs
+KSL-022 [medium] CronJob lab-insecure/report-export: container 'export' image 'registry.example.internal/lab/report-export:1.0' has no @sha256 digest
+KSL-022 [medium] DaemonSet lab-insecure/node-debug-agent: container 'agent' image 'busybox:latest' has no @sha256 digest
+KSL-022 [medium] Deployment default/web: container 'web' image 'nginx' has no @sha256 digest
+KSL-023 [medium] CronJob lab-insecure/report-export: automountServiceAccountToken not false on pod or ServiceAccount 'report-export'
+KSL-023 [medium] DaemonSet lab-insecure/node-debug-agent: automountServiceAccountToken not false on pod or ServiceAccount 'default'
+KSL-023 [medium] Deployment default/web: automountServiceAccountToken not false on pod or ServiceAccount 'default'
+KSL-035 [medium] ClusterRole -/ops-everything: rules[0] grants ['*'] on pods/exec or pods/attach
+KSL-035 [medium] Role lab-insecure/support-debug: rules[0] grants ['create'] on pods/exec or pods/attach
+KSL-040 [medium] Namespace -/lab-insecure: label pod-security.kubernetes.io/enforce is None
+KSL-041 [medium] Namespace -/lab-insecure: no empty-podSelector deny policy for: Egress, Ingress
+KSL-042 [medium] NetworkPolicy lab-insecure/allow-all: ingress[0] has no 'from' peers and no ports (allows everything)
+KSL-042 [medium] NetworkPolicy lab-insecure/allow-all: egress[0] has no 'to' peers and no ports (allows everything)
+KSL-020 [low] CronJob lab-insecure/report-export: container 'export' readOnlyRootFilesystem is not true
+KSL-020 [low] DaemonSet lab-insecure/node-debug-agent: container 'agent' readOnlyRootFilesystem is not true
+KSL-020 [low] Deployment default/web: container 'web' readOnlyRootFilesystem is not true
+KSL-021 [low] CronJob lab-insecure/report-export: container 'export' missing limits: cpu, memory
+KSL-021 [low] DaemonSet lab-insecure/node-debug-agent: container 'agent' missing limits: cpu, memory
+KSL-021 [low] Deployment default/web: container 'web' missing limits: cpu, memory
+KSL-024 [low] DaemonSet lab-insecure/node-debug-agent: serviceAccountName is unset or 'default'
+KSL-024 [low] Deployment default/web: serviceAccountName is unset or 'default'
+KSL-026 [low] Deployment default/web: metadata.namespace is missing or 'default'
+
+53 finding(s), 28 distinct rule(s) (critical=3, high=21, medium=20, low=9)

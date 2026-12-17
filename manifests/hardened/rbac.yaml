@@ -1,0 +1,63 @@
+# Least-privilege RBAC: namespaced Roles, named resources, no wildcards.
+---
+# The API reads one named ConfigMap and nothing else.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: api-config-reader
+  namespace: lab-hardened
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["api-settings"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: api-config-reader
+  namespace: lab-hardened
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: api-config-reader
+subjects:
+  - kind: ServiceAccount
+    name: api
+    namespace: lab-hardened
+---
+# Node metrics without nodes/proxy: read node objects only.
+# Scrape kubelet metrics through a dedicated, audited path instead of nodes/proxy.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: node-object-reader
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch"]
+---
+# Support staff can read pod status and logs in one namespace, no exec, no impersonation.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: support-readonly
+  namespace: lab-hardened
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: support-readonly
+  namespace: lab-hardened
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: support-readonly
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: lab-support
