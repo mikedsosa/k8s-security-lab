@@ -6,6 +6,13 @@ A hands-on, fully offline lab for hardening Kubernetes workloads and detecting a
 
 Kubernetes defaults favor getting things running over keeping them contained. A single manifest can hand a container the node (privileged, hostPID, hostPath of `/`), and a single RBAC rule can hand an identity the cluster (wildcards, cluster-admin, nodes/proxy, impersonate). Teams need two things: a way to catch those mistakes before they ship, and a way to spot abuse in the audit log when something slips through.
 
+## Start here (about 5 minutes)
+
+1. Read the [threat model](docs/threat-model.md) for the ten threats the lab covers and which controls address each one.
+2. Compare `manifests/insecure/` with `manifests/hardened/` side by side.
+3. Run the commands under [Usage](#usage) and check the output against [Results](#results).
+4. Follow the [runbook](docs/runbook.md) to see how each detection would be triaged and contained.
+
 ## Approach
 
 | Layer | What the lab does | Where |
@@ -38,7 +45,7 @@ results/                captured output from the verification run
 
 ## Setup (offline)
 
-Requires Python 3.10 or later and PyYAML. pytest is only needed for the test suite.
+Requires Python 3.10 or later and PyYAML. pytest is only needed for the test suite. Installing the dependencies needs package access once; after that, every check runs without network access, a cluster or a container runtime.
 
 ```bash
 python3 -m pip install -e ".[test]"
@@ -59,13 +66,15 @@ python3 -m pytest -q
 
 (Without installing, use `python3 -m k8slab` in place of `k8slab`.)
 
+Exit codes: `manifests` and `dockerfile` return 1 when there are findings and 0 when clean. `audit-log` returns 1 when any alert fires and 0 otherwise. That makes each command usable as a CI gate, which is how [.github/workflows/ci.yml](.github/workflows/ci.yml) uses them.
+
 ## Results
 
 Observed on the build machine with Python 3.13.5, PyYAML 6.0.3 and pytest 9.2.0. Full output is in [results/](results/).
 
 | Check | Command | Observed |
 |---|---|---|
-| Test suite | `python3 -m pytest -v` | 81 passed, 0 failed |
+| Test suite | `python3 -m pytest -v` | 103 passed, 0 failed |
 | Insecure manifests | `k8slab manifests manifests/insecure` | 53 findings across all 28 manifest rules (critical 3, high 21, medium 20, low 9), exit 1 |
 | Hardened manifests | `k8slab manifests manifests/hardened` | 0 findings, exit 0 |
 | Insecure Dockerfile | `k8slab dockerfile containers/insecure/Dockerfile` | 4 findings (KSL-050 to 053) |
@@ -101,6 +110,8 @@ What the tests check:
 - RBAC rules, bindings, Pod Security Admission labels, split ingress and egress deny policies, and allow-all NetworkPolicy rules
 - tuning cases that must not fire: NET_BIND_SERVICE, secretKeyRef, `*_FILE` env pointers, named Secret access, ServiceAccount-level token opt-out, namespaced Secret lists, allowlisted controllers, health endpoints, RequestReceived duplicates, and slow forbidden requests
 - detections match the synthetic ground truth exactly, and the generator is deterministic
+- CLI exit codes for every command, and the committed output in `results/` still matches what the current code prints
+- relative links in the README and docs resolve, every doc links back to the README, and no doc uses em or en dashes
 
 Two false positives surfaced while building this and were fixed with regression tests: a `DB_PASSWORD_FILE` path pointer was flagged as a literal secret, and a forbidden list of Secrets in one namespace was first generated without its namespace and read as cluster-wide.
 
@@ -111,6 +122,10 @@ Two false positives surfaced while building this and were fixed with regression 
 - The validator is a teaching tool, not a replacement for Pod Security Admission or a full policy engine (Kyverno, OPA Gatekeeper, kube-linter). It checks what is in the files and does not resolve Helm templates or Kustomize overlays.
 - The optional kind cluster config and live steps in the runbook have not been run in this repo's verification; the build machine has no container runtime.
 - API server audit logs do not show direct kubelet calls that bypass the API server, so AUD-001 covers only the nodes/proxy path.
+
+## Continuous integration
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request on Python 3.10, 3.12 and 3.13. It installs the package, runs the full pytest suite, runs each CLI check and asserts its exit code, and regenerates the synthetic audit log to confirm it is byte-for-byte deterministic.
 
 ## License
 

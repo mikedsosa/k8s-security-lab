@@ -64,3 +64,7 @@ docker exec k8s-security-lab-control-plane cat /var/log/kubernetes/kube-apiserve
 k8slab audit-log live-audit.jsonl
 kind delete cluster --name k8s-security-lab
 ```
+
+---
+
+[Back to README](../README.md) | [Architecture](architecture.md) | [Threat model](threat-model.md) | [Control mapping](control-mapping.md) | Runbook

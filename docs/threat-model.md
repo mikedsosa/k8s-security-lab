@@ -36,3 +36,7 @@ Scope: one Kubernetes cluster running a small web and API app plus a nightly bat
 - Audit detections depend on the audit policy. If pods and bindings are not logged at Request level, AUD-002 and AUD-004 go blind.
 - Direct calls to the kubelet on port 10250 that do not go through the API server do not appear in API server audit logs, so AUD-001 only covers the nodes/proxy path.
 - Detections are tested against synthetic data only. Thresholds and allowlists need tuning against real cluster traffic.
+
+---
+
+[Back to README](../README.md) | [Architecture](architecture.md) | Threat model | [Control mapping](control-mapping.md) | [Runbook](runbook.md)

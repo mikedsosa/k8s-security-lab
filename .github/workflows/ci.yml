@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        run: python -m pip install -e ".[test]"
+
+      - name: Test suite
+        run: python -m pytest -v
+
+      - name: CLI checks and exit codes
+        run: |
+          set -u
+          expect() {
+            want="$1"; shift
+            set +e
+            "$@"
+            got=$?
+            set -e
+            if [ "$got" -ne "$want" ]; then
+              echo "FAIL: expected exit $want, got $got from: $*"
+              exit 1
+            fi
+            echo "ok: exit $got from: $*"
+          }
+          set -e
+          expect 1 k8slab manifests manifests/insecure
+          expect 0 k8slab manifests manifests/hardened
+          expect 1 k8slab dockerfile containers/insecure/Dockerfile
+          expect 0 k8slab dockerfile containers/hardened/Dockerfile
+          expect 1 k8slab audit-log audit-logs/synthetic/events.jsonl
+
+      - name: Synthetic audit log is deterministic
+        run: |
+          python scripts/generate_synthetic_audit.py
+          git diff --exit-code -- audit-logs/synthetic

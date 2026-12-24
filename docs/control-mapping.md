@@ -44,3 +44,7 @@ Sources:
 | AUD-001..007 | Audit-log detections | - | Logging recommendations (control plane section) | Audit logging and threat detection |
 
 Note: the lab also treats `get` on pods/exec and pods/attach as risky (KSL-035, AUD-003), because WebSocket exec and attach connections are opened with a GET upgrade request, which maps to the `get` verb. Since Kubernetes 1.35, the AuthorizePodWebsocketUpgradeCreatePermission feature gate (on by default, locked on in 1.38) also requires `create` for these requests, so `get` alone is not enough on those versions. Confirm the behavior for your cluster version.
+
+---
+
+[Back to README](../README.md) | [Architecture](architecture.md) | [Threat model](threat-model.md) | Control mapping | [Runbook](runbook.md)

@@ -45,4 +45,8 @@ The static checks shift problems left so they fail a pull request. Pod Security 
 
 ## Optional local cluster
 
-`cluster/kind-config.yaml` and `cluster/audit-policy.yaml` describe a local kind cluster with audit logging turned on. They were not run as part of this repo's verification (the build machine has no container runtime). See the runbook for the optional steps.
+`cluster/kind-config.yaml` and `cluster/audit-policy.yaml` describe a local kind cluster with audit logging turned on. They were not run as part of this repo's verification (the build machine has no container runtime). See the [runbook](runbook.md#4-optional-live-local-cluster-not-part-of-the-offline-verification) for the optional steps.
+
+---
+
+[Back to README](../README.md) | Architecture | [Threat model](threat-model.md) | [Control mapping](control-mapping.md) | [Runbook](runbook.md)
